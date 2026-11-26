@@ -1,4 +1,5 @@
 import type { ExtractedInvoiceData, Ai, AiResponse } from '../types.js';
+import { parseNumber } from './dgii.js';
 
 // Replaced Llama 4 Scout in Oct 2026, when Workers AI slowed it past 10 s per call.
 // Thinking is switched off below: with it on, Gemma took 55+ s per receipt.
@@ -119,23 +120,6 @@ export function classifyInvoiceDate(date: Date, now: Date = new Date()): 'ok' | 
   if (date.getTime() > today) return 'future';
   if (date.getTime() < firstOfLastMonth) return 'old';
   return 'ok';
-}
-
-/**
- * Parse number handling both US (1,234.56) and Latin (1.234,56) formats
- */
-function parseNumber(str: string): number {
-  const cleaned = str.trim();
-  const lastComma = cleaned.lastIndexOf(',');
-  const lastDot = cleaned.lastIndexOf('.');
-
-  if (lastComma > lastDot) {
-    // Latin format: 1.234,56
-    return parseFloat(cleaned.replace(/\./g, '').replace(',', '.'));
-  } else {
-    // US format: 1,234.56
-    return parseFloat(cleaned.replace(/,/g, ''));
-  }
 }
 
 /**

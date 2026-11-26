@@ -151,23 +151,14 @@ function extractTableValue(html: string, labelPatterns: string[]): string | null
 }
 
 /**
- * Parse number handling both US (1,234.56) and Latin (1.234,56) formats
+ * Parse a money amount in US (1,234.56) or Latin (1.234,56) format.
  */
 export function parseNumber(str: string): number {
-  // Remove whitespace
   const cleaned = str.trim();
-
-  // Detect format by checking last separator
-  const lastComma = cleaned.lastIndexOf(',');
-  const lastDot = cleaned.lastIndexOf('.');
-
-  if (lastComma > lastDot) {
-    // Latin format: 1.234,56 -> comma is decimal separator
-    return parseFloat(cleaned.replace(/\./g, '').replace(',', '.'));
-  } else {
-    // US format: 1,234.56 -> dot is decimal separator
-    return parseFloat(cleaned.replace(/,/g, ''));
-  }
+  // Money has at most 2 decimals, so the last separator is decimal only when 1-2 digits follow it.
+  // Any other separator is grouping: DGII renders 129312.00 as "129,312".
+  const match = cleaned.match(/^(.*)[.,](\d{1,2})$/);
+  return parseFloat(match ? `${match[1].replace(/[.,]/g, '')}.${match[2]}` : cleaned.replace(/[.,]/g, ''));
 }
 
 /**
